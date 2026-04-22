@@ -1,8 +1,8 @@
 import { Link, useLocation } from 'react-router-dom';
 import useAuthStore from '../store/authStore';
 import { 
-  LayoutDashboard, FolderKanban, PlusSquare, Users, CreditCard, 
-  MonitorSmartphone, Plug, BookOpen, Code, HelpCircle, LifeBuoy,
+  LayoutDashboard, FolderKanban, PlusSquare, Users,
+  Plug, BookOpen, Code,
   Settings as SettingsIcon, LogOut
 } from 'lucide-react';
 import { motion } from 'framer-motion';

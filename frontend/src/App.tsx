@@ -19,27 +19,21 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         
-        {/* Protected Dashboard Routes */}
-        <Route path="/dashboard" element={<DashboardLayout />}>
-          <Route index element={<DashboardOverview />} />
-          <Route path="teams" element={<Teams />} />
-          <Route path="billing" element={<Billing />} />
-          <Route path="integrations" element={<Integrations />} />
-          <Route path="settings" element={<Settings />} />
+        {/* All Private Routes under a single Layout instance */}
+        <Route element={<DashboardLayout />}>
+          <Route path="/dashboard" element={<DashboardOverview />} />
+          <Route path="/projects" element={<Projects />} />
+          <Route path="/teams" element={<Teams />} />
+          <Route path="/billing" element={<Billing />} />
+          <Route path="/integrations" element={<Integrations />} />
+          <Route path="/settings" element={<Settings />} />
         </Route>
-        
-        <Route path="/projects" element={<DashboardLayout />}>
-          <Route index element={<Projects />} />
-        </Route>
-
-        <Route path="/teams" element={<Navigate to="/dashboard/teams" replace />} />
-        <Route path="/billing" element={<Navigate to="/dashboard/billing" replace />} />
-        <Route path="/integrations" element={<Navigate to="/dashboard/integrations" replace />} />
-        <Route path="/settings" element={<Navigate to="/dashboard/settings" replace />} />
 
         <Route path="/projects/:id" element={<ProjectWorkspace />} />
 
+        {/* Redirects */}
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </Router>
   );

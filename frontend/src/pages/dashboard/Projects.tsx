@@ -8,13 +8,13 @@ export default function Projects() {
   const { token } = useAuthStore();
   const [projects, setProjects] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isGenerating, setIsGenerating] = useState(false);
   
   // Modal states
   const [showModal, setShowModal] = useState(false);
   const [step, setStep] = useState(1);
   const [newProjectName, setNewProjectName] = useState('');
   const [requirements, setRequirements] = useState('');
-  const [isGenerating, setIsGenerating] = useState(false);
   const [activeAgent, setActiveAgent] = useState('');
 
   useEffect(() => {
@@ -83,11 +83,13 @@ export default function Projects() {
       closeModal();
     } catch (err) {
       console.error('Failed to create project', err);
+    } finally {
       setIsGenerating(false);
     }
   };
 
   const closeModal = () => {
+    if (isGenerating) return;
     setShowModal(false);
     setStep(1);
     setNewProjectName('');
@@ -214,12 +216,14 @@ export default function Projects() {
               </div>
 
               <div className="p-10 relative z-10">
-                <button 
-                  onClick={closeModal}
-                  className="absolute top-6 right-6 text-muted-foreground hover:text-white transition-colors"
-                >
-                  <X size={24} />
-                </button>
+                {!isGenerating && (
+                  <button 
+                    onClick={closeModal}
+                    className="absolute top-6 right-6 text-muted-foreground hover:text-white transition-colors"
+                  >
+                    <X size={24} />
+                  </button>
+                )}
 
                 {step === 1 && (
                   <motion.div initial={{ x: 20, opacity: 0 }} animate={{ x: 0, opacity: 1 }}>
@@ -284,8 +288,8 @@ export default function Projects() {
                       </button>
                       <button 
                         onClick={startOrchestration}
-                        disabled={!requirements.trim()}
-                        className="cubist-button flex items-center gap-3"
+                        disabled={!requirements.trim() || isGenerating}
+                        className="cubist-button flex items-center gap-3 disabled:opacity-50"
                       >
                         START_GENESIS <Wand2 size={20} />
                       </button>

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Check, Zap, Rocket, Building2 } from 'lucide-react';
+import { useState } from 'react';
+import { Check, Zap, Rocket, Building2, CheckCircle2 } from 'lucide-react';
 
 export default function Billing() {
   const [currentPlan, setCurrentPlan] = useState('Free');
@@ -129,4 +129,3 @@ export default function Billing() {
     </div>
   );
 }
-

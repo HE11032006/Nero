@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import useAuthStore from '../../store/authStore';
-import { User, Key, Moon, Sun, Save, ShieldCheck } from 'lucide-react';
+import { User, Key, Save, ShieldCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export default function Settings() {

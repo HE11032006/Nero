@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { UserPlus, Mail, Shield, Trash2, CheckCircle2 } from 'lucide-react';
+import { UserPlus, Mail, Shield, Trash2 } from 'lucide-react';
 
 export default function Teams() {
   const [members, setMembers] = useState([
@@ -160,4 +160,3 @@ export default function Teams() {
     </div>
   );
 }
-

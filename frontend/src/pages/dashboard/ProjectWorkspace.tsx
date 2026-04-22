@@ -1,17 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { 
   ChevronLeft, Play, Layout, Terminal, Bot, Sparkles, 
-  Save, FolderPlus, FilePlus, Share2, Settings as SettingsIcon,
+  Save, FolderPlus, FilePlus, Share2,
   X, Maximize2
 } from 'lucide-react';
 import useAuthStore from '../../store/authStore';
 import FileTree from './components/FileTree';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 
 export default function ProjectWorkspace() {
   const { id } = useParams();
-  const { token, user } = useAuthStore();
+  const { token } = useAuthStore();
   const [project, setProject] = useState<any>(null);
   const [prompt, setPrompt] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
