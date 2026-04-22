@@ -113,7 +113,7 @@ export default function Settings() {
               <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
                 <h3 className="text-xl font-black mb-6 border-b-2 border-border pb-4 italic">BYOK CONFIGURATION</h3>
                 <p className="text-xs text-muted-foreground mb-8 font-medium leading-relaxed">
-                  Libra 1.0 utilizes your own API keys to guarantee privacy and unlimited scalability. 
+                  Nexo 1.0 utilizes your own API keys to guarantee privacy and unlimited scalability. 
                   Your keys are stored encrypted and never shared.
                 </p>
                 <div className="space-y-6">

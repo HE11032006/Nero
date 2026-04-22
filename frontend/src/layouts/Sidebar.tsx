@@ -17,8 +17,8 @@ const mainNavItems = [
 ];
 
 const helpNavItems = [
-  { title: 'DOCS', url: 'https://docs.libra.dev', icon: BookOpen, external: true },
-  { title: 'GITHUB', url: 'https://github.com/nextify-limited/libra', icon: Code, external: true },
+  { title: 'DOCS', url: 'https://docs.nexo.dev', icon: BookOpen, external: true },
+  { title: 'GITHUB', url: 'https://github.com/nextify-limited/nexo', icon: Code, external: true },
 ];
 
 export default function Sidebar() {
@@ -32,10 +32,10 @@ export default function Sidebar() {
         <div className="absolute top-0 right-0 w-16 h-16 bg-primary/10 rotate-45 translate-x-8 -translate-y-8 group-hover:bg-primary/20 transition-colors"></div>
         <div className="w-10 h-10 border-2 border-primary relative flex items-center justify-center font-black text-xl text-primary">
           <div className="absolute inset-0 bg-primary/20 -translate-x-1 -translate-y-1"></div>
-          <span className="relative z-10">L</span>
+          <span className="relative z-10">N</span>
         </div>
         <div className="flex flex-col">
-          <span className="font-black text-xl tracking-tighter text-foreground italic">LIBRA</span>
+          <span className="font-black text-xl tracking-tighter text-foreground italic">NEXO</span>
           <span className="text-[10px] font-bold text-primary tracking-[0.2em] -mt-1">SYSTEM 1.0</span>
         </div>
       </div>

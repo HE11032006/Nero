@@ -17,7 +17,7 @@ export default function ProjectWorkspace() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [selectedFile, setSelectedFile] = useState<any>(null);
   const [openFiles, setOpenFiles] = useState<any[]>([]);
-  const [terminalOutput, setTerminalOutput] = useState<string[]>(['> Initializing Libra Workspace...', '> Connecting to AI Orchestrator...']);
+  const [terminalOutput, setTerminalOutput] = useState<string[]>(['> Initializing Nexo Workspace...', '> Connecting to AI Orchestrator...']);
 
   useEffect(() => {
     fetchProject();
@@ -223,7 +223,7 @@ export default function ProjectWorkspace() {
                 <textarea 
                   value={prompt}
                   onChange={e => setPrompt(e.target.value)}
-                  placeholder="Ask Libra to build something..."
+                  placeholder="Ask Nexo to build something..."
                   className="w-full h-24 bg-background border-2 border-border p-3 text-xs font-bold resize-none outline-none focus:border-primary transition-colors"
                 />
                 <button 

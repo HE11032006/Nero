@@ -22,7 +22,7 @@ router.post('/', authenticateToken, (req: any, res) => {
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
     files: [
-      { id: '1', name: 'App.tsx', type: 'file', content: '// Welcome to Libra AI\nexport default function App() {\n  return <div>Hello World</div>;\n}', language: 'typescript' },
+      { id: '1', name: 'App.tsx', type: 'file', content: '// Welcome to Nexo AI\nexport default function App() {\n  return <div>Hello World</div>;\n}', language: 'typescript' },
       { id: '2', name: 'styles.css', type: 'file', content: 'body { background: #000; color: #fff; }', language: 'css' }
     ]
   };
@@ -65,7 +65,7 @@ router.post('/:id/generate', authenticateToken, async (req: any, res) => {
     res.json({
       success: true,
       files: [
-        { name: `generated_${Date.now()}.tsx`, content: `// Generated via Libra AI using your ${provider} key\nexport const GeneratedComp = () => <div>Prompt: ${prompt}</div>` }
+        { name: `generated_${Date.now()}.tsx`, content: `// Generated via Nexo AI using your ${provider} key\nexport const GeneratedComp = () => <div>Prompt: ${prompt}</div>` }
       ]
     });
   }, 2500);
