@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Github, Link as LinkIcon, CheckCircle2 } from 'lucide-react';
+import { FiGithub } from 'react-icons/fi';
+import { Link as LinkIcon, CheckCircle2 } from 'lucide-react';
 
 export default function Integrations() {
   const [isConnected, setIsConnected] = useState(false);
@@ -17,7 +18,7 @@ export default function Integrations() {
       
       <div className="bg-card border border-border rounded-xl p-6 shadow-sm flex items-start gap-6">
         <div className="bg-secondary p-4 rounded-xl flex-shrink-0">
-          <Github size={40} />
+          <FiGithub size={40} />
         </div>
         <div className="flex-1">
           <div className="flex justify-between items-start mb-2">
