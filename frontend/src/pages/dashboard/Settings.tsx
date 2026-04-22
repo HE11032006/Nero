@@ -1,107 +1,167 @@
 import React, { useState } from 'react';
 import useAuthStore from '../../store/authStore';
-import { User, Key, Moon, Sun } from 'lucide-react';
+import { User, Key, Moon, Sun, Save, ShieldCheck } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 export default function Settings() {
-  const { user } = useAuthStore();
-  const [apiKey, setApiKey] = useState('');
+  const { user, token, login } = useAuthStore();
   const [activeTab, setActiveTab] = useState('profile');
+  const [isLoading, setIsLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    name: user?.name || '',
+    openai: user?.apiKeys?.openai || '',
+    anthropic: user?.apiKeys?.anthropic || '',
+    gemini: user?.apiKeys?.gemini || ''
+  });
 
-  const handleSaveProfile = (e: React.FormEvent) => {
+  const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
-    alert('Profile saved (Mock)');
-  };
-
-  const handleSaveApi = (e: React.FormEvent) => {
-    e.preventDefault();
-    alert('API Key saved (Mock)');
+    setIsLoading(true);
+    
+    try {
+      const res = await fetch('http://localhost:3001/api/auth/profile', {
+        method: 'PATCH',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          apiKeys: {
+            openai: formData.openai,
+            anthropic: formData.anthropic,
+            gemini: formData.gemini
+          }
+        })
+      });
+      
+      const data = await res.json();
+      if (res.ok) {
+        login(data.user, token!);
+        alert('Configuration sauvegardée avec succès !');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Erreur lors de la sauvegarde');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
-    <div className="max-w-4xl">
-      <h1 className="text-2xl font-bold mb-6">Settings</h1>
+    <div className="max-w-5xl">
+      <div className="mb-12">
+        <h1 className="text-5xl font-black italic tracking-tighter mb-2">SETTINGS</h1>
+        <div className="h-1 bg-primary w-24"></div>
+      </div>
       
-      <div className="flex flex-col md:flex-row gap-8">
-        <div className="w-full md:w-64 flex flex-col gap-2 shrink-0 border-r border-border min-h-[400px] pr-4">
-          <button 
-            onClick={() => setActiveTab('profile')}
-            className={`flex items-center gap-3 px-3 py-2 rounded text-sm font-medium ${activeTab === 'profile' ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-secondary'}`}
-          >
-            <User size={18} /> User Profile
-          </button>
-          <button 
-            onClick={() => setActiveTab('api')}
-            className={`flex items-center gap-3 px-3 py-2 rounded text-sm font-medium ${activeTab === 'api' ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-secondary'}`}
-          >
-            <Key size={18} /> API Keys
-          </button>
-          <button 
-            onClick={() => setActiveTab('preferences')}
-            className={`flex items-center gap-3 px-3 py-2 rounded text-sm font-medium ${activeTab === 'preferences' ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-secondary'}`}
-          >
-            <Moon size={18} /> Preferences
-          </button>
+      <div className="flex flex-col md:flex-row gap-12">
+        {/* Navigation Cubiste */}
+        <div className="w-full md:w-64 flex flex-col gap-4 shrink-0">
+          {[
+            { id: 'profile', label: 'USER PROFILE', icon: User },
+            { id: 'api', label: 'AI PROVIDERS', icon: Key },
+            { id: 'security', label: 'SECURITY', icon: ShieldCheck },
+          ].map((tab) => (
+            <button 
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center gap-4 px-6 py-4 border-2 transition-all font-black text-xs tracking-widest ${
+                activeTab === tab.id 
+                  ? 'bg-primary text-black border-black -translate-y-1 -translate-x-1 shadow-[4px_4px_0px_white]' 
+                  : 'bg-card text-muted-foreground border-border hover:border-primary/50'
+              }`}
+            >
+              <tab.icon size={18} />
+              {tab.label}
+            </button>
+          ))}
         </div>
 
-        <div className="flex-1">
-          {activeTab === 'profile' && (
-            <div className="bg-card border border-border rounded-xl p-6">
-              <h3 className="text-lg font-bold mb-4 border-b border-border pb-4">User Profile</h3>
-              <form onSubmit={handleSaveProfile} className="space-y-4 max-w-md">
-                <div>
-                  <label className="block text-sm font-medium mb-1 text-muted-foreground">Full Name</label>
-                  <input type="text" defaultValue={user?.name} className="w-full p-2 border border-border rounded bg-background" />
+        {/* Content Area */}
+        <div className="flex-1 bg-card border-2 border-border p-8 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 -rotate-45 translate-x-16 -translate-y-16"></div>
+          
+          <form onSubmit={handleUpdate} className="space-y-8 relative z-10">
+            {activeTab === 'profile' && (
+              <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
+                <h3 className="text-xl font-black mb-6 border-b-2 border-border pb-4 italic">IDENTITY</h3>
+                <div className="space-y-6">
+                  <div>
+                    <label className="block text-[10px] font-black tracking-widest text-muted-foreground mb-2 uppercase">Full Name</label>
+                    <input 
+                      type="text" 
+                      value={formData.name}
+                      onChange={e => setFormData({...formData, name: e.target.value})}
+                      className="w-full bg-background border-2 border-border p-3 focus:border-primary outline-none transition-colors font-bold" 
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-black tracking-widest text-muted-foreground mb-2 uppercase">Email Address</label>
+                    <input 
+                      type="email" 
+                      value={user?.email} 
+                      disabled 
+                      className="w-full bg-muted/50 border-2 border-border p-3 text-muted-foreground font-bold cursor-not-allowed" 
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium mb-1 text-muted-foreground">Email</label>
-                  <input type="email" defaultValue={user?.email} disabled className="w-full p-2 border border-border rounded bg-secondary text-muted-foreground" />
-                </div>
-                <button type="submit" className="bg-primary text-primary-foreground px-4 py-2 rounded font-medium mt-4 hover:opacity-90">
-                  Save Changes
-                </button>
-              </form>
-            </div>
-          )}
+              </motion.div>
+            )}
 
-          {activeTab === 'api' && (
-            <div className="bg-card border border-border rounded-xl p-6">
-              <h3 className="text-lg font-bold mb-4 border-b border-border pb-4">API Keys (BYOK)</h3>
-              <p className="text-sm text-muted-foreground mb-6">
-                Provide your OpenAI compatible API key. If not provided, the platform will use the default models with usage limits.
-              </p>
-              <form onSubmit={handleSaveApi} className="space-y-4 max-w-md">
-                <div>
-                  <label className="block text-sm font-medium mb-1 text-muted-foreground">OpenAI API Key</label>
-                  <input 
-                    type="password" 
-                    value={apiKey} 
-                    onChange={e => setApiKey(e.target.value)} 
-                    placeholder="sk-..." 
-                    className="w-full p-2 border border-border rounded bg-background" 
-                  />
+            {activeTab === 'api' && (
+              <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
+                <h3 className="text-xl font-black mb-6 border-b-2 border-border pb-4 italic">BYOK CONFIGURATION</h3>
+                <p className="text-xs text-muted-foreground mb-8 font-medium leading-relaxed">
+                  Libra 1.0 utilizes your own API keys to guarantee privacy and unlimited scalability. 
+                  Your keys are stored encrypted and never shared.
+                </p>
+                <div className="space-y-6">
+                  <div>
+                    <label className="block text-[10px] font-black tracking-widest text-primary mb-2 uppercase">OpenAI API Key</label>
+                    <input 
+                      type="password" 
+                      placeholder="sk-..." 
+                      value={formData.openai}
+                      onChange={e => setFormData({...formData, openai: e.target.value})}
+                      className="w-full bg-background border-2 border-primary/30 p-3 focus:border-primary outline-none transition-colors font-mono text-sm" 
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-black tracking-widest text-secondary mb-2 uppercase">Anthropic API Key</label>
+                    <input 
+                      type="password" 
+                      placeholder="sk-ant-..." 
+                      value={formData.anthropic}
+                      onChange={e => setFormData({...formData, anthropic: e.target.value})}
+                      className="w-full bg-background border-2 border-secondary/30 p-3 focus:border-secondary outline-none transition-colors font-mono text-sm" 
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-black tracking-widest text-accent mb-2 uppercase">Google Gemini Key</label>
+                    <input 
+                      type="password" 
+                      placeholder="AIza..." 
+                      value={formData.gemini}
+                      onChange={e => setFormData({...formData, gemini: e.target.value})}
+                      className="w-full bg-background border-2 border-accent/30 p-3 focus:border-accent outline-none transition-colors font-mono text-sm" 
+                    />
+                  </div>
                 </div>
-                <button type="submit" className="bg-primary text-primary-foreground px-4 py-2 rounded font-medium mt-4 hover:opacity-90">
-                  Save API Key
-                </button>
-              </form>
-            </div>
-          )}
+              </motion.div>
+            )}
 
-          {activeTab === 'preferences' && (
-            <div className="bg-card border border-border rounded-xl p-6">
-              <h3 className="text-lg font-bold mb-4 border-b border-border pb-4">Preferences</h3>
-              <div className="flex items-center justify-between py-4 border-b border-border">
-                <div>
-                  <h4 className="font-medium text-foreground">Theme</h4>
-                  <p className="text-sm text-muted-foreground">Select your interface appearance.</p>
-                </div>
-                <div className="flex bg-secondary p-1 rounded-lg">
-                  <button className="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium bg-background shadow-sm"><Sun size={14} /> Light</button>
-                  <button className="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium text-muted-foreground hover:text-foreground"><Moon size={14} /> Dark</button>
-                </div>
-              </div>
+            <div className="pt-8 border-t-2 border-border flex justify-end">
+              <button 
+                type="submit" 
+                disabled={isLoading}
+                className="cubist-button flex items-center gap-2"
+              >
+                {isLoading ? 'SAVING...' : 'SAVE CONFIGURATION'}
+                <Save size={18} />
+              </button>
             </div>
-          )}
+          </form>
         </div>
       </div>
     </div>

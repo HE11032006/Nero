@@ -2,12 +2,10 @@ import express from 'express';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import { authenticateToken } from '../middleware/auth';
+import { users } from '../db';
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret-for-dev';
-
-// Mock database
-const users: any[] = [];
 
 router.post('/register', async (req, res) => {
   try {
@@ -22,7 +20,12 @@ router.post('/register', async (req, res) => {
       id: Date.now().toString(),
       email,
       name,
-      password: hashedPassword
+      password: hashedPassword,
+      apiKeys: {
+        openai: '',
+        anthropic: '',
+        gemini: ''
+      }
     };
     
     users.push(user);
@@ -54,7 +57,12 @@ router.post('/login', async (req, res) => {
 
     res.json({
       token,
-      user: { id: user.id, email: user.email, name: user.name }
+      user: { 
+        id: user.id, 
+        email: user.email, 
+        name: user.name,
+        apiKeys: user.apiKeys 
+      }
     });
   } catch (error) {
     res.status(500).json({ error: 'Server error' });
@@ -62,7 +70,48 @@ router.post('/login', async (req, res) => {
 });
 
 router.get('/me', authenticateToken, (req: any, res) => {
-  res.json({ user: req.user });
+  const user = users.find(u => u.id === req.user.id);
+  if (!user) return res.status(404).json({ error: 'User not found' });
+  
+  res.json({ 
+    user: { 
+      id: user.id, 
+      email: user.email, 
+      name: user.name,
+      apiKeys: user.apiKeys 
+    } 
+  });
+});
+
+// Update API Keys
+router.patch('/profile', authenticateToken, async (req: any, res) => {
+  try {
+    const { name, apiKeys } = req.body;
+    const userIndex = users.findIndex(u => u.id === req.user.id);
+    
+    if (userIndex === -1) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    if (name) users[userIndex].name = name;
+    if (apiKeys) {
+      users[userIndex].apiKeys = {
+        ...users[userIndex].apiKeys,
+        ...apiKeys
+      };
+    }
+
+    res.json({ 
+      message: 'Profile updated', 
+      user: { 
+        id: users[userIndex].id, 
+        name: users[userIndex].name,
+        apiKeys: users[userIndex].apiKeys 
+      } 
+    });
+  } catch (error) {
+    res.status(500).json({ error: 'Server error' });
+  }
 });
 
 export default router;
