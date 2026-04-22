@@ -2,7 +2,7 @@ import express from 'express';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import { authenticateToken } from '../middleware/auth';
-import { users } from '../db';
+import prisma from '../db';
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret-for-dev';
@@ -11,26 +11,29 @@ router.post('/register', async (req, res) => {
   try {
     const { email, password, name } = req.body;
     
-    if (users.find(u => u.email === email)) {
+    const existingUser = await prisma.user.findUnique({ where: { email } });
+    if (existingUser) {
       return res.status(400).json({ error: 'User already exists' });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const user = {
-      id: Date.now().toString(),
-      email,
-      name,
-      password: hashedPassword,
-      apiKeys: {
-        openai: '',
-        anthropic: '',
-        gemini: ''
-      }
-    };
     
-    users.push(user);
+    await prisma.user.create({
+      data: {
+        email,
+        name,
+        password: hashedPassword,
+        apiKeys: JSON.stringify({
+          openai: '',
+          anthropic: '',
+          gemini: ''
+        })
+      }
+    });
+    
     res.status(201).json({ message: 'User created successfully' });
   } catch (error) {
+    console.error(error);
     res.status(500).json({ error: 'Server error' });
   }
 });
@@ -38,7 +41,7 @@ router.post('/register', async (req, res) => {
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
-    const user = users.find(u => u.email === email);
+    const user = await prisma.user.findUnique({ where: { email } });
     
     if (!user) {
       return res.status(400).json({ error: 'Invalid credentials' });
@@ -61,55 +64,64 @@ router.post('/login', async (req, res) => {
         id: user.id, 
         email: user.email, 
         name: user.name,
-        apiKeys: user.apiKeys 
+        apiKeys: JSON.parse(user.apiKeys)
       }
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+router.get('/me', authenticateToken, async (req: any, res) => {
+  try {
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    
+    res.json({ 
+      user: { 
+        id: user.id, 
+        email: user.email, 
+        name: user.name,
+        apiKeys: JSON.parse(user.apiKeys)
+      } 
     });
   } catch (error) {
     res.status(500).json({ error: 'Server error' });
   }
 });
 
-router.get('/me', authenticateToken, (req: any, res) => {
-  const user = users.find(u => u.id === req.user.id);
-  if (!user) return res.status(404).json({ error: 'User not found' });
-  
-  res.json({ 
-    user: { 
-      id: user.id, 
-      email: user.email, 
-      name: user.name,
-      apiKeys: user.apiKeys 
-    } 
-  });
-});
-
 // Update API Keys
 router.patch('/profile', authenticateToken, async (req: any, res) => {
   try {
     const { name, apiKeys } = req.body;
-    const userIndex = users.findIndex(u => u.id === req.user.id);
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
     
-    if (userIndex === -1) {
+    if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    if (name) users[userIndex].name = name;
-    if (apiKeys) {
-      users[userIndex].apiKeys = {
-        ...users[userIndex].apiKeys,
-        ...apiKeys
-      };
-    }
+    const currentKeys = JSON.parse(user.apiKeys);
+    const updatedKeys = apiKeys ? { ...currentKeys, ...apiKeys } : currentKeys;
+
+    const updatedUser = await prisma.user.update({
+      where: { id: req.user.id },
+      data: {
+        name: name || user.name,
+        apiKeys: JSON.stringify(updatedKeys)
+      }
+    });
 
     res.json({ 
       message: 'Profile updated', 
       user: { 
-        id: users[userIndex].id, 
-        name: users[userIndex].name,
-        apiKeys: users[userIndex].apiKeys 
+        id: updatedUser.id, 
+        name: updatedUser.name,
+        apiKeys: JSON.parse(updatedUser.apiKeys)
       } 
     });
   } catch (error) {
+    console.error(error);
     res.status(500).json({ error: 'Server error' });
   }
 });
