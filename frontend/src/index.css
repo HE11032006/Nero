@@ -1,63 +1,45 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #3b82f6;
-  --color-primary-foreground: #ffffff;
+  --color-primary: #00F5FF; /* Neon Cyan */
+  --color-primary-foreground: #000000;
   
-  --color-secondary: #0f172a;
-  --color-secondary-foreground: #f8fafc;
+  --color-secondary: #FF00E5; /* Neon Magenta */
+  --color-secondary-foreground: #ffffff;
   
-  --color-background: #0f172a;
-  --color-foreground: #f8fafc;
+  --color-background: #050505; /* Deep Black */
+  --color-foreground: #ffffff;
   
-  --color-card: #1e293b;
-  --color-card-foreground: #f1f5f9;
+  --color-card: #111111;
+  --color-card-foreground: #ffffff;
   
-  --color-popover: #0f172a;
-  --color-popover-foreground: #f8fafc;
+  --color-popover: #0a0a0a;
+  --color-popover-foreground: #ffffff;
   
-  --color-muted: #1e293b;
-  --color-muted-foreground: #94a3b8;
+  --color-muted: #1a1a1a;
+  --color-muted-foreground: #a1a1aa;
   
-  --color-accent: #1e293b;
-  --color-accent-foreground: #f8fafc;
+  --color-accent: #4F46E5; /* Indigo */
+  --color-accent-foreground: #ffffff;
   
-  --color-destructive: #ef4444;
-  --color-destructive-foreground: #f8fafc;
+  --color-destructive: #ff3333;
+  --color-destructive-foreground: #ffffff;
   
-  --color-border: #334155;
-  --color-input: #334155;
-  --color-ring: #3b82f6;
+  --color-border: #222222;
+  --color-input: #222222;
+  --color-ring: #00F5FF;
 
-  --radius-lg: 0.75rem;
-  --radius-md: calc(0.75rem - 2px);
-  --radius-sm: calc(0.75rem - 4px);
+  --radius-lg: 0px; /* Sharp corners for cubism */
+  --radius-md: 0px;
+  --radius-sm: 0px;
+  
+  --font-sans: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
 }
 
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-
   color-scheme: dark;
-  color: #f8fafc;
-  background-color: #0f172a;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-body {
-  margin: 0;
-  display: flex;
-  min-width: 320px;
-  min-height: 100vh;
-}
-
-#root {
-  width: 100%;
+  background-color: var(--color-background);
 }
 
 @layer base {
@@ -65,39 +47,68 @@ body {
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground selection:bg-primary selection:text-primary-foreground;
+    background-image: 
+      radial-gradient(circle at 2px 2px, rgba(255, 255, 255, 0.05) 1px, transparent 0);
+    background-size: 40px 40px;
   }
 }
 
-/* Custom transitions and animations */
-.fade-in {
-  animation: fadeIn 0.3s ease-in-out;
+@layer components {
+  .cubist-card {
+    @apply bg-card border-2 border-border relative overflow-hidden transition-all duration-300;
+    box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.5);
+  }
+  
+  .cubist-card:hover {
+    @apply border-primary;
+    transform: translate(-2px, -2px);
+    box-shadow: 12px 12px 0px rgba(0, 245, 255, 0.2);
+  }
+
+  .cubist-button {
+    @apply px-6 py-2 bg-primary text-black font-black uppercase tracking-widest border-2 border-black transition-all duration-200;
+    box-shadow: 4px 4px 0px rgba(0, 0, 0, 1);
+  }
+
+  .cubist-button:hover {
+    @apply bg-secondary text-white;
+    transform: translate(-1px, -1px);
+    box-shadow: 6px 6px 0px rgba(0, 0, 0, 1);
+  }
+
+  .cubist-button:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0px 0px 0px rgba(0, 0, 0, 1);
+  }
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+/* Glassmorphism utility */
+.glass {
+  @apply bg-white/5 backdrop-blur-xl border border-white/10;
 }
 
-.slide-up {
-  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+/* Animations */
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
 }
 
-@keyframes slideUp {
-  from { transform: translateY(20px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+.animate-float {
+  animation: float 6s ease-in-out infinite;
 }
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-  @apply bg-secondary/50;
+  @apply bg-background;
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-muted-foreground/20 rounded-full hover:bg-muted-foreground/40 transition-colors;
+  @apply bg-primary/20 border-2 border-background hover:bg-primary/40 transition-colors;
 }
