@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import useAuthStore from '../../store/authStore';
-import { FolderKanban, Plus, ExternalLink, Loader2, Wand2, Bot, ChevronRight, Check } from 'lucide-react';
+import { FolderKanban, Plus, ExternalLink, Loader2, Wand2, Bot, ChevronRight, Check, X, Sparkles } from 'lucide-react';
 
 export default function Projects() {
   const { token } = useAuthStore();
@@ -49,11 +49,11 @@ export default function Projects() {
     setIsGenerating(true);
     
     const agents = [
-      'Planner Agent analyzing requirements...',
-      'Architect Agent designing structure...',
-      'Backend Agent generating API endpoints...',
-      'Frontend Agent building user interface...',
-      'Debugger Agent verifying code integrity...'
+      'PLANNER_AGENT: ANALYZING_SCOPE',
+      'ARCHITECT_AGENT: DESIGNING_STRUCTURE',
+      'BACKEND_AGENT: GENERATING_ENDPOINTS',
+      'FRONTEND_AGENT: BUILDING_CUBIST_UI',
+      'DEBUGGER_AGENT: VERIFYING_INTEGRITY'
     ];
 
     for (let i = 0; i < agents.length; i++) {
@@ -77,7 +77,7 @@ export default function Projects() {
       const data = await res.json();
       setProjects([...projects, data]);
       
-      setActiveAgent('Project ready!');
+      setActiveAgent('NEXO_SYSTEM: READY');
       await new Promise(resolve => setTimeout(resolve, 1000));
       
       closeModal();
@@ -97,93 +97,115 @@ export default function Projects() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto">
-      <div className="flex items-center justify-between mb-8">
+    <div className="max-w-7xl mx-auto">
+      <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-12 gap-6">
         <div>
-          <h1 className="text-3xl font-bold flex items-center gap-3">
-            <FolderKanban className="text-primary size-8" /> 
-            Projects
+          <div className="flex items-center gap-2 text-[10px] font-black text-primary tracking-[0.4em] uppercase mb-2">
+            <Sparkles size={12} /> Workspace Intelligence
+          </div>
+          <h1 className="text-6xl font-black italic tracking-tighter uppercase leading-none">
+            PROJECTS
           </h1>
-          <p className="text-muted-foreground mt-1">Manage and build your AI-powered applications.</p>
+          <div className="h-1 bg-primary w-32 mt-2"></div>
         </div>
         <button 
           onClick={() => setShowModal(true)}
-          className="bg-primary text-primary-foreground px-6 py-2.5 rounded-xl flex items-center gap-2 hover:opacity-90 font-semibold shadow-lg shadow-primary/20 transition-all hover:-translate-y-0.5"
+          className="cubist-button flex items-center gap-3 group"
         >
-          <Plus size={20} /> New Project
+          <Plus size={20} strokeWidth={3} className="group-hover:rotate-90 transition-transform" />
+          NEW PROJECT
         </button>
       </div>
 
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center p-20 gap-4">
-          <Loader2 className="animate-spin text-primary" size={40} />
-          <p className="text-muted-foreground animate-pulse">Loading your workspace...</p>
+        <div className="flex flex-col items-center justify-center py-32 gap-6">
+          <div className="size-16 border-4 border-primary border-t-transparent animate-spin"></div>
+          <p className="text-[10px] font-black tracking-[0.5em] text-muted-foreground uppercase animate-pulse">Syncing_Data...</p>
         </div>
       ) : projects.length === 0 ? (
-        <div className="bg-card border-2 border-dashed border-border rounded-2xl p-16 flex flex-col items-center justify-center text-center">
-          <div className="bg-secondary p-6 rounded-full mb-6">
-            <Bot size={48} className="text-muted-foreground" />
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-card border-2 border-border p-20 flex flex-col items-center justify-center text-center relative overflow-hidden"
+        >
+          <div className="absolute top-0 left-0 w-32 h-32 bg-primary/5 -rotate-45 -translate-x-16 -translate-y-16"></div>
+          <div className="w-20 h-20 border-2 border-border flex items-center justify-center mb-8 bg-background">
+            <Bot size={40} className="text-muted-foreground" />
           </div>
-          <h3 className="text-2xl font-bold mb-2">No projects yet</h3>
-          <p className="text-muted-foreground max-w-md mb-8">
-            Tell our AI agents what you want to build, and they'll handle the rest.
+          <h3 className="text-3xl font-black italic mb-4 uppercase tracking-tighter">No Active Projects</h3>
+          <p className="text-muted-foreground max-w-md mb-10 font-medium text-sm leading-relaxed">
+            Your workspace is currently empty. Initialize the Nexo Orchestrator to begin your next digital masterpiece.
           </p>
           <button 
             onClick={() => setShowModal(true)}
-            className="bg-primary text-primary-foreground px-8 py-3 rounded-xl hover:opacity-90 font-bold shadow-xl shadow-primary/10"
+            className="cubist-button"
           >
-            Create your first project
+            INITIALIZE FIRST PROJECT
           </button>
-        </div>
+        </motion.div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {projects.map(project => (
-            <div key={project.id} className="group bg-card border border-border rounded-2xl p-6 hover:border-primary transition-all hover:shadow-xl flex flex-col relative overflow-hidden">
-              <div className="absolute top-0 right-0 p-3 opacity-0 group-hover:opacity-100 transition-opacity">
-                <span className="bg-primary/10 text-primary text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">Active</span>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {projects.map((project, idx) => (
+            <motion.div 
+              key={project.id}
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: idx * 0.1 }}
+              className="cubist-card p-8 group flex flex-col min-h-[300px]"
+            >
+              <div className="flex justify-between items-start mb-6">
+                <div className="p-3 bg-primary/10 border border-primary/20">
+                  <FolderKanban className="text-primary size-6" />
+                </div>
+                <div className="text-[10px] font-black tracking-widest text-muted-foreground uppercase border-b border-border pb-1">
+                  {new Date(project.updatedAt).toLocaleDateString()}
+                </div>
               </div>
-              <h3 className="font-bold text-xl mb-2 truncate group-hover:text-primary transition-colors">{project.name}</h3>
-              <p className="text-sm text-muted-foreground mb-6 line-clamp-2">
-                {project.templateType === 'react' ? 'Modern React + Vite frontend application' : 'Fullstack Node.js & React solution'}
+              
+              <h3 className="font-black text-2xl mb-4 italic uppercase tracking-tighter group-hover:text-primary transition-colors">
+                {project.name}
+              </h3>
+              
+              <p className="text-xs font-medium text-muted-foreground mb-8 line-clamp-3 leading-relaxed">
+                {project.templateType === 'react' ? 'Nexo Cubist Frontend architecture with Vite integration and multi-agent code generation.' : 'Full-stack Nexo solution orchestrating both backend and frontend layers.'}
               </p>
               
-              <div className="mt-auto flex justify-between items-center pt-5 border-t border-border">
-                <div className="flex flex-col">
-                  <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">Updated</span>
-                  <span className="text-xs font-medium">{new Date(project.updatedAt).toLocaleDateString()}</span>
+              <div className="mt-auto pt-6 border-t-2 border-border flex justify-between items-center">
+                <div className="flex items-center gap-2">
+                  <div className="size-2 bg-green-500 animate-pulse"></div>
+                  <span className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">SYNC_OK</span>
                 </div>
                 <Link 
                   to={`/projects/${project.id}`}
-                  className="bg-secondary text-secondary-foreground hover:bg-primary hover:text-primary-foreground p-2 rounded-lg transition-all"
-                  title="Open Workspace"
+                  className="w-10 h-10 border-2 border-border flex items-center justify-center hover:bg-primary hover:text-black hover:border-black transition-all"
                 >
                   <ExternalLink size={18} />
                 </Link>
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       )}
 
-      {/* Multi-step Modal */}
+      {/* Cubist Modal */}
       <AnimatePresence>
         {showModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[150] flex items-center justify-center p-6">
             <motion.div 
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={closeModal}
-              className="absolute inset-0 bg-background/80 backdrop-blur-md"
+              className="absolute inset-0 bg-background/90 backdrop-blur-xl"
             />
             
             <motion.div 
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="bg-card w-full max-w-xl border border-border rounded-3xl shadow-2xl overflow-hidden relative"
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="bg-card w-full max-w-2xl border-4 border-black shadow-[16px_16px_0px_white] relative overflow-hidden"
             >
-              <div className="h-1.5 w-full bg-secondary">
+              <div className="h-3 w-full bg-border relative">
                 <motion.div 
                   initial={{ width: 0 }}
                   animate={{ width: `${(step / 3) * 100}%` }}
@@ -191,35 +213,40 @@ export default function Projects() {
                 />
               </div>
 
-              <div className="p-8">
+              <div className="p-10 relative z-10">
+                <button 
+                  onClick={closeModal}
+                  className="absolute top-6 right-6 text-muted-foreground hover:text-white transition-colors"
+                >
+                  <X size={24} />
+                </button>
+
                 {step === 1 && (
-                  <motion.div
-                    initial={{ x: 20, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    exit={{ x: -20, opacity: 0 }}
-                  >
-                    <h2 className="text-2xl font-bold mb-2">Give it a name</h2>
-                    <p className="text-muted-foreground mb-8">Choose a clear name for your new AI masterpiece.</p>
+                  <motion.div initial={{ x: 20, opacity: 0 }} animate={{ x: 0, opacity: 1 }}>
+                    <div className="mb-8">
+                      <div className="text-[10px] font-black text-primary tracking-[0.5em] uppercase mb-1">Step_01</div>
+                      <h2 className="text-4xl font-black italic uppercase tracking-tighter">PROJECT_NAME</h2>
+                      <div className="h-1 bg-primary w-16 mt-2"></div>
+                    </div>
                     
                     <form onSubmit={handleNextStep}>
                       <div className="space-y-4">
-                        <label className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Project Name</label>
                         <input 
                           type="text" 
                           autoFocus
                           required
                           value={newProjectName}
                           onChange={e => setNewProjectName(e.target.value)}
-                          className="w-full text-xl p-4 border-2 border-border rounded-2xl bg-background focus:border-primary outline-none transition-colors"
-                          placeholder="My Awesome App"
+                          className="w-full text-2xl p-6 border-2 border-border rounded-none bg-background focus:border-primary outline-none transition-colors font-black uppercase tracking-widest placeholder:text-muted-foreground/30"
+                          placeholder="e.g. CYBER_CORE_X"
                         />
                       </div>
-                      <div className="flex justify-end mt-10">
+                      <div className="flex justify-end mt-12">
                         <button 
                           type="submit"
-                          className="bg-primary text-primary-foreground px-8 py-3 rounded-xl font-bold flex items-center gap-2 hover:opacity-90 shadow-lg shadow-primary/20"
+                          className="cubist-button flex items-center gap-3"
                         >
-                          Next Step <ChevronRight size={20} />
+                          NEXT_CONFIG <ChevronRight size={20} />
                         </button>
                       </div>
                     </form>
@@ -227,42 +254,40 @@ export default function Projects() {
                 )}
 
                 {step === 2 && (
-                  <motion.div
-                    initial={{ x: 20, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    exit={{ x: -20, opacity: 0 }}
-                  >
-                    <div className="flex items-center gap-3 mb-2">
-                      <Wand2 className="text-primary" />
-                      <h2 className="text-2xl font-bold">What are we building?</h2>
+                  <motion.div initial={{ x: 20, opacity: 0 }} animate={{ x: 0, opacity: 1 }}>
+                    <div className="mb-8">
+                      <div className="text-[10px] font-black text-primary tracking-[0.5em] uppercase mb-1">Step_02</div>
+                      <h2 className="text-4xl font-black italic uppercase tracking-tighter">ORCHESTRATION_INPUT</h2>
+                      <div className="h-1 bg-primary w-16 mt-2"></div>
                     </div>
-                    <p className="text-muted-foreground mb-8">Describe your project requirements in detail for the AI agents.</p>
                     
                     <div className="space-y-4">
-                      <label className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Requirements & Features</label>
+                      <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest leading-relaxed">
+                        Define the behavioral matrix for the AI agents. Describe architecture, state management, and aesthetic requirements.
+                      </p>
                       <textarea 
                         autoFocus
                         required
                         value={requirements}
                         onChange={e => setRequirements(e.target.value)}
-                        className="w-full min-h-40 p-4 border-2 border-border rounded-2xl bg-background focus:border-primary outline-none transition-colors resize-none text-sm"
-                        placeholder="e.g. A marketplace for digital assets with user profiles, search filters, and Stripe integration..."
+                        className="w-full min-h-48 p-6 border-2 border-border rounded-none bg-background focus:border-primary outline-none transition-colors resize-none font-bold text-sm leading-relaxed"
+                        placeholder="e.g. Build a decentralized dashboard with real-time analytics using Cubist UI principles..."
                       />
                     </div>
                     
-                    <div className="flex justify-between mt-10">
+                    <div className="flex justify-between mt-12">
                       <button 
                         onClick={() => setStep(1)}
-                        className="px-6 py-3 rounded-xl border-2 border-border font-bold hover:bg-secondary transition-colors"
+                        className="px-8 py-3 border-2 border-border font-black text-xs tracking-widest hover:bg-secondary hover:text-white transition-all uppercase"
                       >
-                        Back
+                        BACK
                       </button>
                       <button 
                         onClick={startOrchestration}
                         disabled={!requirements.trim()}
-                        className="bg-primary text-primary-foreground px-8 py-3 rounded-xl font-bold flex items-center gap-2 hover:opacity-90 shadow-lg shadow-primary/20 disabled:opacity-50"
+                        className="cubist-button flex items-center gap-3"
                       >
-                        Start Generation <Wand2 size={20} />
+                        START_GENESIS <Wand2 size={20} />
                       </button>
                     </div>
                   </motion.div>
@@ -272,31 +297,30 @@ export default function Projects() {
                   <motion.div
                     initial={{ scale: 0.95, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
-                    className="flex flex-col items-center py-10 text-center"
+                    className="flex flex-col items-center py-10"
                   >
-                    <div className="relative mb-8">
-                      <div className="size-24 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
+                    <div className="relative mb-12">
+                      <div className="size-32 border-8 border-primary/10 border-t-primary animate-spin" />
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <Bot size={32} className="text-primary animate-pulse" />
+                        <Bot size={48} className="text-primary animate-pulse" />
                       </div>
                     </div>
                     
-                    <h2 className="text-2xl font-bold mb-2">Agent Orchestration</h2>
-                    <p className="text-muted-foreground mb-8 h-6">{activeAgent}</p>
+                    <h2 className="text-3xl font-black italic uppercase tracking-tighter mb-2">SYSTEM_SYNC</h2>
+                    <p className="text-[10px] font-black tracking-widest text-primary h-6 uppercase">{activeAgent}</p>
                     
-                    <div className="w-full space-y-3 max-w-xs mx-auto">
-                      {['Planner', 'Backend', 'Frontend', 'Debugger'].map((agent, i) => {
-                        const isDone = i < Math.floor((step === 3 && activeAgent === 'Project ready!') ? 4 : (activeAgent.toLowerCase().includes(agent.toLowerCase()) ? i : (i < 2 ? i + 1 : i)));
-                        // Simple logic to show checkmarks as we progress
+                    <div className="w-full space-y-3 max-w-sm mx-auto mt-10">
+                      {['PLANNER', 'ARCHITECT', 'BACKEND', 'FRONTEND'].map((agent, i) => {
+                        const isDone = activeAgent === 'NEXO_SYSTEM: READY' || activeAgent.includes(agent) || (i === 0 && (activeAgent.includes('ARCHITECT') || activeAgent.includes('BACKEND') || activeAgent.includes('FRONTEND')));
                         return (
-                          <div key={agent} className="flex items-center justify-between p-3 bg-secondary/50 rounded-xl">
-                            <span className="font-medium text-sm">{agent} Agent</span>
+                          <div key={agent} className={`flex items-center justify-between p-4 border-2 transition-all ${isDone ? 'border-primary bg-primary/5' : 'border-border opacity-50'}`}>
+                            <span className="text-[10px] font-black tracking-widest uppercase">{agent}_AGENT</span>
                             {activeAgent.includes(agent) ? (
                               <Loader2 size={16} className="animate-spin text-primary" />
-                            ) : activeAgent === 'Project ready!' || activeAgent.includes('generating') || (i === 0 && activeAgent.includes('Architect')) ? (
-                              <Check size={16} className="text-green-500" />
+                            ) : isDone ? (
+                              <Check size={16} className="text-primary" strokeWidth={4} />
                             ) : (
-                              <div className="size-4 rounded-full border-2 border-border" />
+                              <div className="size-4 border-2 border-border" />
                             )}
                           </div>
                         );
@@ -312,4 +336,3 @@ export default function Projects() {
     </div>
   );
 }
-
